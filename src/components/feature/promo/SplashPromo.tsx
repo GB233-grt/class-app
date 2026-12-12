@@ -9,11 +9,8 @@ import { useCallback } from 'react';
 import { useSplashPromo } from '../../../hooks/useSplashPromo';
 import { PromoDialog } from './PromoDialog';
 
-/** 自动关闭倒计时（秒） */
-const COUNTDOWN_SECONDS = 5;
-
 export function SplashPromo() {
-  const { item, visible, close, trackClick } = useSplashPromo();
+  const { item, items, index, visible, close, select, trackClick } = useSplashPromo();
 
   /** 点击主按钮：先埋点，再跳转，最后关闭（顺序与改造前一致） */
   const handleActivate = useCallback(() => {
@@ -37,7 +34,9 @@ export function SplashPromo() {
       imageUrl={item?.image_url}
       linkUrl={item?.link_url}
       linkLabel={item?.link_label}
-      countdownSeconds={COUNTDOWN_SECONDS}
+      navigationItems={items.map(({ id, title }) => ({ id, title }))}
+      selectedIndex={index}
+      onSelect={select}
       onActivate={handleActivate}
       onClose={close}
     />

@@ -2,10 +2,10 @@
  * 启幕宣传页弹窗（纯展示组件）
  *
  * 只负责 UI 与交互，不做任何接口调用、不感知频次策略：
- *   标题 / 正文 / 配图 / 跳转链接 / 按钮文案 / 倒计时秒数 全部由 props 传入。
+ *   公告目录 / 标题 / 正文 / 配图 / 跳转链接 / 按钮文案 全部由 props 传入。
  *
- * 视觉基调参考 Linear / GitHub 的通知弹窗：白底、克制留白、无大面积色块。
- * 交互：ESC 关闭、点击遮罩关闭、倒计时结束自动关闭、打开时锁定 body 滚动并把焦点移入弹窗。
+ * 视觉参考《云·原神》公告：深色标题栏、左侧公告导航、右侧内容区。
+ * 交互：公告导航、ESC 关闭、点击遮罩关闭、打开时锁定 body 滚动并把焦点移入弹窗。
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
@@ -19,11 +19,12 @@ export interface PromoDialogProps {
   imageUrl?: string | null;
   linkUrl?: string | null;
   linkLabel?: string | null;
-  /** 自动关闭倒计时（秒） */
-  countdownSeconds?: number;
+  navigationItems: Array<{ id: string; title: string }>;
+  selectedIndex: number;
+  onSelect: (index: number) => void;
   /** 点击主按钮（跳转）时触发；由外层负责埋点与跳转 */
   onActivate?: () => void;
-  /** 关闭（跳过 / 倒计时归零 / 点遮罩 / ESC） */
+  /** 关闭（点关闭按钮 / 遮罩 / ESC） */
   onClose: () => void;
 }
 
@@ -47,21 +48,23 @@ export function PromoDialog({
   imageUrl,
   linkUrl,
   linkLabel,
-  countdownSeconds = 5,
+  navigationItems,
+  selectedIndex,
+  onSelect,
   onActivate,
   onClose,
 }: PromoDialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [remaining, setRemaining] = useState(countdownSeconds);
   const [imageFailed, setImageFailed] = useState(false);
 
-  // 打开时：重置状态 + 锁定滚动 + 聚焦弹窗
+  useEffect(() => {
+    if (open) setImageFailed(false);
+  }, [open, imageUrl]);
+
+  // 打开时：锁定滚动 + 聚焦弹窗
   useEffect(() => {
     if (!open) return;
-
-    setRemaining(countdownSeconds);
-    setImageFailed(false);
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -70,21 +73,7 @@ export function PromoDialog({
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, countdownSeconds]);
-
-  // 倒计时
-  useEffect(() => {
-    if (!open) return;
-    if (remaining <= 0) return;
-
-    const timer = setTimeout(() => setRemaining((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [open, remaining]);
-
-  // 归零自动关闭
-  useEffect(() => {
-    if (open && remaining === 0) onClose();
-  }, [open, remaining, onClose]);
+  }, [open]);
 
   // ESC 关闭
   useEffect(() => {
@@ -111,10 +100,11 @@ export function PromoDialog({
 
   const showImage = Boolean(imageUrl) && !imageFailed;
   const hasLink = Boolean(linkUrl);
+  const showNavigation = navigationItems.length > 1;
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-[2px] sm:p-5"
       onClick={handleOverlayClick}
       role="presentation"
     >
@@ -125,70 +115,88 @@ export function PromoDialog({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'animate-promo-in w-[90vw] max-w-[480px] rounded-2xl bg-white outline-none',
-          'shadow-[0_20px_50px_rgba(0,0,0,0.15)]',
-          'p-5 sm:p-6',
+          'animate-promo-in relative flex h-[min(84vh,760px)] w-[94vw] max-w-[1160px] flex-col overflow-hidden rounded-md bg-[#f7f5f0] outline-none',
+          'shadow-[0_20px_60px_rgba(0,0,0,0.35)]',
         )}
       >
-        {/* 顶部：标签 + 关闭 */}
-        <div className="flex items-start justify-between gap-3">
-          <span className="rounded-[6px] bg-brand-50 px-2 py-1 text-[12px] font-medium leading-none text-brand-700">
-            启幕宣传
-          </span>
+        <div className="flex h-[62px] shrink-0 items-center justify-center border-b-[3px] border-[#5b6473] bg-[#414b5b] px-4 text-white">
+          <h2 className="text-center text-lg font-semibold tracking-wide sm:text-xl">
+            《云·原神》公告
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭"
-            className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-[#d8d5ca] bg-[#f8f6ef] text-[#414b5b] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* 配图：有图才渲染，加载失败直接移除 */}
-        {showImage && (
-          <img
-            src={imageUrl as string}
-            alt=""
-            loading="eager"
-            referrerPolicy="no-referrer"
-            onError={() => setImageFailed(true)}
-            className="mt-4 h-[180px] w-full rounded-xl object-cover"
-          />
-        )}
-
-        {/* 标题 */}
-        <h2
-          id={titleId}
-          className="mt-4 text-[20px] font-semibold leading-[1.4] text-[#0F172A]"
-        >
-          {title}
-        </h2>
-
-        {/* 正文：保留换行，支持 **加粗** */}
-        <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.75] text-[#475569]">
-          {renderBody(body)}
-        </p>
-
-        {/* 底部操作 */}
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-          >
-            {remaining > 0 ? `稍后再说（${remaining}s）` : '稍后再说'}
-          </button>
-          {hasLink && (
-            <button
-              type="button"
-              onClick={onActivate}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+          {showNavigation && (
+            <nav
+              aria-label="公告目录"
+              className="flex shrink-0 gap-2 overflow-x-auto border-b border-[#d9d4ca] bg-[#ece9e1] p-3 sm:w-[245px] sm:flex-col sm:gap-2 sm:overflow-x-visible sm:overflow-y-auto sm:border-b-0 sm:border-r sm:p-5"
             >
-              {linkLabel || '了解更多'}
-              <ExternalLink className="h-4 w-4" />
-            </button>
+              {navigationItems.map((item, index) => {
+                const selected = index === selectedIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={selected ? 'page' : undefined}
+                    onClick={() => onSelect(index)}
+                    className={cn(
+                      'min-h-[54px] min-w-[190px] rounded border px-4 py-3 text-left text-sm font-semibold leading-6 transition-colors sm:min-w-0 sm:text-base',
+                      selected
+                        ? 'border-[#d7cfc2] bg-[#fffdfa] text-[#4c5666] shadow-sm'
+                        : 'border-[#e4dfd6] bg-[#f8f6f2] text-[#737b87] hover:bg-white',
+                    )}
+                  >
+                    {item.title}
+                  </button>
+                );
+              })}
+            </nav>
           )}
+
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-7">
+            <h1
+              id={titleId}
+              className="border-b border-[#e5e0d8] pb-4 text-xl font-bold leading-snug text-[#55565a] sm:text-[26px]"
+            >
+              {title}
+            </h1>
+
+            {showImage && (
+              <img
+                src={imageUrl as string}
+                alt=""
+                loading="eager"
+                referrerPolicy="no-referrer"
+                onError={() => setImageFailed(true)}
+                className="mt-5 max-h-[300px] w-full bg-white object-contain"
+              />
+            )}
+
+            <p className="mt-5 whitespace-pre-line text-[15px] leading-[1.9] text-[#666666] sm:text-base">
+              {renderBody(body)}
+            </p>
+
+            {hasLink && (
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={onActivate}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#c69a62] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#b58850] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c69a62]/50"
+                >
+                  {linkLabel || '了解更多'}
+                  <ExternalLink className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </main>
         </div>
       </div>
     </div>

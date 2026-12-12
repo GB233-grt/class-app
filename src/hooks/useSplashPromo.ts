@@ -1,6 +1,6 @@
 /**
  * 启幕宣传页数据 Hook
- * 拉取当前应展示的内容列表 → 按频次过滤 → 逐条展示（关闭一条后接着展示下一条）
+ * 拉取当前应展示的内容列表 → 按频次过滤 → 在公告导航中切换
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { promoApi } from '../api';
@@ -51,16 +51,22 @@ export function useSplashPromo() {
     void promoApi.event(item.id, 'view');
   }, [item]);
 
-  /** 关闭当前这条：写入频次记录，并切到下一条 */
+  /** 关闭公告时记录当前列表，避免已展示的公告在下次启动重复出现 */
   const close = useCallback(() => {
-    if (item && profile) markPromoShown(item, profile.id);
-    setIndex((prev) => prev + 1);
-  }, [item, profile]);
+    if (profile) {
+      queue.forEach((entry) => markPromoShown(entry, profile.id));
+    }
+    setIndex(queue.length);
+  }, [profile, queue]);
+
+  const select = useCallback((nextIndex: number) => {
+    setIndex(nextIndex);
+  }, []);
 
   /** 点击主按钮时上报点击 */
   const trackClick = useCallback(() => {
     if (item) void promoApi.event(item.id, 'click');
   }, [item]);
 
-  return { item, visible, close, trackClick };
+  return { item, items: queue, index, visible, close, select, trackClick };
 }
