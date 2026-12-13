@@ -33,6 +33,7 @@ export function useSplashPromo() {
           shouldShowPromo(entry, profile.id),
         );
         if (pending.length === 0) return;
+        pending.forEach((entry) => markPromoShown(entry, profile.id));
         setQueue(pending);
         setIndex(0);
       } catch {
@@ -51,13 +52,10 @@ export function useSplashPromo() {
     void promoApi.event(item.id, 'view');
   }, [item]);
 
-  /** 关闭公告时记录当前列表，避免已展示的公告在下次启动重复出现 */
+  /** 关闭当前公告列表 */
   const close = useCallback(() => {
-    if (profile) {
-      queue.forEach((entry) => markPromoShown(entry, profile.id));
-    }
     setIndex(queue.length);
-  }, [profile, queue]);
+  }, [queue.length]);
 
   const select = useCallback((nextIndex: number) => {
     setIndex(nextIndex);

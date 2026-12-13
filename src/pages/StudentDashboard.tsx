@@ -10,6 +10,7 @@ import { RedemptionsPanel } from '../components/feature/student/RedemptionsPanel
 import { LedgerPanel } from '../components/feature/student/LedgerPanel';
 import { LeaderboardPanel } from '../components/feature/student/LeaderboardPanel';
 import { SettingsPanel } from '../components/feature/settings/SettingsPanel';
+import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { userApi } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { useRedemptions } from '../hooks/useRedemptions';
@@ -123,6 +124,8 @@ export default function StudentDashboard() {
       }}
     >
       <div className="space-y-6">
+        {activeTab === 'store' && <SplashPromo />}
+
         {/* 积分卡片：深色渐变背景 */}
         <section className="animate-fade-up relative overflow-hidden rounded-xl bg-gradient-to-br from-ink-950 via-ink-900 to-brand-800 p-6 text-white shadow-soft sm:p-8">
           <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />

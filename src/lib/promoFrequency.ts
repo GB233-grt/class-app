@@ -2,8 +2,7 @@
  * 启幕宣传页的展示频次控制（纯本地记录，不上传）
  *
  * 三种策略：
- *   once_per_launch   每次启动应用展示一次 —— 用内存标记，
- *                     即「每打开/刷新一次页面算一次启动」，刷新后会再次出现
+ *   once_per_launch   每个浏览器标签页会话展示一次（刷新后仍保持）
  *   daily             每天一次（localStorage，按用户本地日期）
  *   once_per_content  同一条内容只展示一次（localStorage，永久）
  *
@@ -11,7 +10,7 @@
  */
 import type { PromoFrequency, PromoPublicItem } from '../types';
 
-/** once_per_launch 的内存标记：模块级，页面刷新即清空 */
+/** 内存兜底：sessionStorage 不可用时仍避免同一页面会话内重复展示 */
 const launchShown = new Set<string>();
 
 function dailyKey(userId: string, contentId: string): string {
@@ -28,6 +27,22 @@ function contentKey(userId: string, contentId: string): string {
 
 function launchKey(userId: string, contentId: string): string {
   return `${userId}:${contentId}`;
+}
+
+function safeSessionGet(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string): void {
+  try {
+    window.sessionStorage.setItem(key, '1');
+  } catch {
+    // 内存标记仍可避免当前页面会话内重复展示
+  }
 }
 
 /** 读取 localStorage 时不抛错（隐私模式下可能不可用） */
@@ -51,7 +66,8 @@ function safeSet(key: string): void {
 export function shouldShowPromo(item: PromoPublicItem, userId: string): boolean {
   const frequency: PromoFrequency = item.frequency;
   if (frequency === 'once_per_launch') {
-    return !launchShown.has(launchKey(userId, item.id));
+    const key = launchKey(userId, item.id);
+    return !launchShown.has(key) && safeSessionGet(`promo_launch:${key}`) === null;
   }
   if (frequency === 'daily') {
     return safeGet(dailyKey(userId, item.id)) === null;
@@ -63,7 +79,9 @@ export function shouldShowPromo(item: PromoPublicItem, userId: string): boolean 
 export function markPromoShown(item: PromoPublicItem, userId: string): void {
   const frequency: PromoFrequency = item.frequency;
   if (frequency === 'once_per_launch') {
-    launchShown.add(launchKey(userId, item.id));
+    const key = launchKey(userId, item.id);
+    launchShown.add(key);
+    safeSessionSet(`promo_launch:${key}`);
     return;
   }
   if (frequency === 'daily') {

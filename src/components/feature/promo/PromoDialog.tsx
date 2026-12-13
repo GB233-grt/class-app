@@ -121,7 +121,7 @@ export function PromoDialog({
       >
         <div className="flex h-[62px] shrink-0 items-center justify-center border-b-[3px] border-[#5b6473] bg-[#414b5b] px-4 text-white">
           <h2 className="text-center text-lg font-semibold tracking-wide sm:text-xl">
-            《云·原神》公告
+            积分商城公告
           </h2>
           <button
             type="button"

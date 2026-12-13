@@ -9,6 +9,7 @@ import { AwardPointsPanel } from '../components/feature/teacher/AwardPointsPanel
 import { BulkAwardPanel } from '../components/feature/teacher/BulkAwardPanel';
 import { ClassroomMode } from '../components/feature/teacher/ClassroomMode';
 import { PromoPagesPanel } from '../components/feature/promo/PromoPagesPanel';
+import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { EasterEggVideosPanel } from '../components/feature/admin/EasterEggVideosPanel';
 import { SettingsPanel } from '../components/feature/settings/SettingsPanel';
 import { redemptionsApi } from '../api';
@@ -124,6 +125,8 @@ export default function TeacherDashboard() {
       }
     >
       <div className="space-y-6">
+        {activeTab === 'fulfillment' && <SplashPromo />}
+
         {/* 欢迎横幅 */}
         {!isAccount && (
           <section className="animate-fade-up relative overflow-hidden rounded-xl bg-gradient-to-br from-ink-950 via-ink-900 to-brand-800 p-6 text-white shadow-soft sm:p-8">

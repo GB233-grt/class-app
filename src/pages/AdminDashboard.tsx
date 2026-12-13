@@ -12,6 +12,7 @@ import { SystemSettingsPanel } from '../components/feature/admin/SystemSettingsP
 import { RegionsPanel } from '../components/feature/admin/RegionsPanel';
 import { EasterEggVideosPanel } from '../components/feature/admin/EasterEggVideosPanel';
 import { PromoPagesPanel } from '../components/feature/promo/PromoPagesPanel';
+import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { SettingsPanel } from '../components/feature/settings/SettingsPanel';
 import { useAuth } from '../hooks/useAuth';
 import { useStats } from '../hooks/useStats';
@@ -139,6 +140,8 @@ export default function AdminDashboard() {
       }
     >
       <div className="space-y-6">
+        {activeTab === 'items' && <SplashPromo />}
+
         {/* 统计概览卡片 */}
         {!hideSideCards && (
           <section className="grid gap-4 sm:grid-cols-3">
