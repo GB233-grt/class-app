@@ -6,9 +6,10 @@ import { HttpError, jsonResponse, translateDbError } from '../../lib/http';
 import { requireAuth } from '../../lib/auth';
 import { createAdminClient } from '../../lib/supabase';
 import type { Env } from '../../lib/types';
+import { LEADERBOARD_SETTING_KEY } from '../../lib/leaderboardSettings';
 
 /** 普通用户可见的配置键 */
-const PUBLIC_KEYS = ['allow_profile_edit'] as const;
+const PUBLIC_KEYS = ['allow_profile_edit', LEADERBOARD_SETTING_KEY] as const;
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   await requireAuth(env, request);
@@ -22,13 +23,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     throw new HttpError(500, translateDbError(error.message));
   }
 
-  return jsonResponse(
+  const response = jsonResponse(
     (data ?? []).map((item) => ({
       key: item.key,
       value: parseValue(item.value),
       description: item.description,
     })),
   );
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
 };
 
 /** 安全解析 JSON 字符串配置值 */

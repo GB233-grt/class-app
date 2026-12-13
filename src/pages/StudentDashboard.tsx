@@ -14,6 +14,7 @@ import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { userApi } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { useRedemptions } from '../hooks/useRedemptions';
+import { useLeaderboardVisibility } from '../hooks/useLeaderboardVisibility';
 import { formatPoints } from '../lib/utils';
 
 type StudentTabKey = 'store' | 'history' | 'ledger' | 'leaderboard' | 'settings';
@@ -47,6 +48,11 @@ const GROUPS: SidebarNavGroup[] = [
 
 export default function StudentDashboard() {
   const { profile, refreshProfile } = useAuth();
+  const {
+    enabled: leaderboardEnabled,
+    loading: leaderboardSettingsLoading,
+    error: leaderboardSettingsError,
+  } = useLeaderboardVisibility();
   const [activeTab, setActiveTab] = useState<StudentTabKey>(readStudentTabFromHash);
 
   // 标签页与地址栏锚点同步，刷新后仍停在原页面
@@ -63,6 +69,23 @@ export default function StudentDashboard() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    if (!leaderboardSettingsLoading && !leaderboardEnabled && activeTab === 'leaderboard') {
+      setActiveTab('store');
+    }
+  }, [activeTab, leaderboardEnabled, leaderboardSettingsLoading]);
+
+  const visibleGroups = useMemo(
+    () =>
+      leaderboardEnabled
+        ? GROUPS
+        : GROUPS.map((group) => ({
+            ...group,
+            items: group.items.filter((item) => item.key !== 'leaderboard'),
+          })).filter((group) => group.items.length > 0),
+    [leaderboardEnabled],
+  );
   const {
     redemptions,
     loading: redemptionsLoading,
@@ -105,10 +128,10 @@ export default function StudentDashboard() {
 
   return (
     <SidebarLayout
-      groups={GROUPS}
+      groups={visibleGroups}
       activeKey={activeTab}
       onNavigate={(key) => setActiveTab(key as StudentTabKey)}
-      feature={isSettings ? undefined : {
+      feature={isSettings || !leaderboardEnabled ? undefined : {
         title: '积分排行榜',
         description: '看看你在全校排第几名',
         cta: '查看排行',
@@ -124,6 +147,14 @@ export default function StudentDashboard() {
       }}
     >
       <div className="space-y-6">
+        {leaderboardSettingsError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          >
+            无法读取排行榜设置，排行榜暂不可用。
+          </div>
+        )}
         {activeTab === 'store' && <SplashPromo />}
 
         {/* 积分卡片：深色渐变背景 */}
@@ -186,7 +217,7 @@ export default function StudentDashboard() {
           />
         )}
         {activeTab === 'ledger' && <LedgerPanel />}
-        {activeTab === 'leaderboard' && <LeaderboardPanel />}
+        {activeTab === 'leaderboard' && leaderboardEnabled && <LeaderboardPanel />}
         {activeTab === 'settings' && profile && (
           <SettingsPanel profile={profile} onUpdated={() => void refreshProfile()} />
         )}

@@ -1,13 +1,14 @@
 /**
  * 管理员 · 系统设置面板
- * 目前包含：是否允许学生自助修改个人信息（昵称 / 学号）
+ * 包含个人资料自助修改与排行榜可见性配置
  */
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Globe, Loader2, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react';
 import { adminApi } from '../../../api';
 import { useToast } from '../../../hooks/useToast';
 import { Button } from '../../common/Button';
 import { Card } from '../../common/Card';
+import { LeaderboardSettingsPanel } from './LeaderboardSettingsPanel';
 import { cn, getErrorMessage } from '../../../lib/utils';
 
 export function SystemSettingsPanel() {
@@ -130,13 +131,7 @@ export function SystemSettingsPanel() {
         </div>
       </Card>
 
-      <Card className="p-6">
-        <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-ink-900">
-          <Globe className="h-5 w-5 text-brand-600" />
-          其他系统设置
-        </h2>
-        <p className="text-sm text-ink-500">更多系统级配置项正在规划中，敬请期待。</p>
-      </Card>
+      <LeaderboardSettingsPanel />
     </div>
   );
 }

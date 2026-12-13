@@ -1,15 +1,15 @@
 /**
- * GET/POST /api/admin/system-settings —— 系统级配置管理（仅管理员）
- *   GET  → 全部配置列表
- *   POST → 更新/新增某项配置（白名单校验）
+ * GET/POST /api/admin/system-settings —— 系统级配置管理
+ *   GET  → 全部配置列表（仅管理员）
+ *   POST → 更新白名单配置（个人资料仅管理员；排行榜设置对教职工开放）
  */
 import { HttpError, jsonResponse, readJson, requireString, translateDbError } from '../../../lib/http';
-import { requireAdmin } from '../../../lib/auth';
+import { requireAdmin, requireAuth } from '../../../lib/auth';
 import { createAdminClient } from '../../../lib/supabase';
 import type { Env } from '../../../lib/types';
 
 /** 允许通过接口修改的配置键（白名单，防止任意写入） */
-const ALLOWED_KEYS = ['allow_profile_edit'] as const;
+const ALLOWED_KEYS = ['allow_profile_edit', 'leaderboard_enabled'] as const;
 
 interface SettingsBody {
   key: string;
@@ -39,15 +39,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  await requireAdmin(env, request);
+  const auth = await requireAuth(env, request);
   const body = await readJson<SettingsBody>(request);
 
   requireString(body.key, '配置键名');
   if (!ALLOWED_KEYS.includes(body.key as (typeof ALLOWED_KEYS)[number])) {
     throw new HttpError(400, '不支持的配置项');
   }
-  if (typeof body.value !== 'object' || body.value === null) {
+  if (
+    typeof body.value !== 'object' ||
+    body.value === null ||
+    typeof body.value.enabled !== 'boolean'
+  ) {
     throw new HttpError(400, '配置值格式不正确');
+  }
+  if (body.key === 'leaderboard_enabled' ? !auth.isStaff : !auth.isAdmin) {
+    throw new HttpError(403, '没有权限修改该配置');
   }
 
   const client = createAdminClient(env);

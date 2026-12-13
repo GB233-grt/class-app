@@ -120,7 +120,8 @@ export const userApi = {
   /** 获取当前用户资料 */
   me: () => api.get<Student>('/user'),
   /** 获取对普通用户可见的系统配置（只读） */
-  getSystemSettings: () => api.get<SystemSettingRecord[]>('/user/system-settings'),
+  getSystemSettings: () =>
+    api.get<SystemSettingRecord[]>('/user/system-settings', { cache: 'no-store' }),
   /** 更新当前用户资料（昵称 / 学号） */
   update: (payload: UpdateProfilePayload) => api.put<Student>('/user', payload),
   /** 当前学生的兑换汇总（件数 / 消耗积分），用于分页场景下的准确统计 */
@@ -251,5 +252,5 @@ export const statsApi = {
 /** 学生积分排行榜 */
 export const leaderboardApi = {
   /** 按积分倒序的前 50 名学生（仅 id/姓名/积分） */
-  get: () => api.get<LeaderboardEntry[]>('/leaderboard'),
+  get: () => api.get<LeaderboardEntry[]>('/leaderboard', { cache: 'no-store' }),
 };

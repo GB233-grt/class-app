@@ -1,8 +1,8 @@
 /**
- * 教师仪表盘：侧边栏导航（教学工具 / 我的账户）+ 欢迎横幅 + 面板
+ * 教师仪表盘：侧边栏导航（教学工具 / 系统与个人设置）+ 欢迎横幅 + 面板
  */
 import { useEffect, useState } from 'react';
-import { Award, ClipboardList, FileSpreadsheet, GraduationCap, Megaphone, Presentation, UserCog, Video } from 'lucide-react';
+import { Award, ClipboardList, FileSpreadsheet, GraduationCap, Megaphone, Presentation, SlidersHorizontal, UserCog, Video } from 'lucide-react';
 import { SidebarLayout, type SidebarNavGroup } from '../components/layout/SidebarLayout';
 import { FulfillmentPanel } from '../components/feature/teacher/FulfillmentPanel';
 import { AwardPointsPanel } from '../components/feature/teacher/AwardPointsPanel';
@@ -12,13 +12,14 @@ import { PromoPagesPanel } from '../components/feature/promo/PromoPagesPanel';
 import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { EasterEggVideosPanel } from '../components/feature/admin/EasterEggVideosPanel';
 import { SettingsPanel } from '../components/feature/settings/SettingsPanel';
+import { LeaderboardSettingsPanel } from '../components/feature/admin/LeaderboardSettingsPanel';
 import { redemptionsApi } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import type { StaffRedemption } from '../types';
 
-type TeacherTabKey = 'classroom' | 'fulfillment' | 'award' | 'bulk-award' | 'promo' | 'videos' | 'settings';
+type TeacherTabKey = 'classroom' | 'fulfillment' | 'award' | 'bulk-award' | 'promo' | 'videos' | 'system' | 'settings';
 
-const TAB_KEYS: TeacherTabKey[] = ['classroom', 'fulfillment', 'award', 'bulk-award', 'promo', 'videos', 'settings'];
+const TAB_KEYS: TeacherTabKey[] = ['classroom', 'fulfillment', 'award', 'bulk-award', 'promo', 'videos', 'system', 'settings'];
 
 /** 支持通过 #classroom 之类的锚点直达某个标签页（方便老师收藏「课堂模式」） */
 function readTabFromHash(): TeacherTabKey {
@@ -45,7 +46,10 @@ const GROUPS: SidebarNavGroup[] = [
   },
   {
     title: '设置',
-    items: [{ key: 'settings', label: '个人设置', icon: UserCog }],
+    items: [
+      { key: 'system', label: '系统设置', icon: SlidersHorizontal },
+      { key: 'settings', label: '个人设置', icon: UserCog },
+    ],
   },
 ];
 
@@ -87,7 +91,7 @@ export default function TeacherDashboard() {
   }, []);
 
   const pendingCount = staffRedemptions.filter((record) => record.status === 'pending').length;
-  const isAccount = activeTab === 'settings';
+  const isAccount = activeTab === 'settings' || activeTab === 'system';
 
   // 课堂模式是全屏投屏界面，不套侧边栏
   if (activeTab === 'classroom') {
@@ -155,6 +159,7 @@ export default function TeacherDashboard() {
         {activeTab === 'bulk-award' && <BulkAwardPanel />}
         {activeTab === 'promo' && <PromoPagesPanel />}
         {activeTab === 'videos' && <EasterEggVideosPanel />}
+        {activeTab === 'system' && <LeaderboardSettingsPanel />}
         {activeTab === 'settings' && profile && (
           <SettingsPanel profile={profile} onUpdated={() => void refreshProfile()} />
         )}
