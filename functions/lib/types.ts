@@ -31,6 +31,14 @@ export interface Student {
   created_at: string;
 }
 
+/** 成长视图所需的积分流水字段（不包含学生或操作者标识） */
+export interface GrowthLedgerEntry {
+  id: string;
+  delta: number;
+  balance_after: number;
+  created_at: string;
+}
+
 /** 区域（校区 / 年级 / 班级，树形） */
 export interface Region {
   id: string;

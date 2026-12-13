@@ -135,6 +135,14 @@ export interface LedgerEntry {
   created_at: string;
 }
 
+/** 成长视图所需的积分流水字段 */
+export interface GrowthLedgerEntry {
+  id: string;
+  delta: number;
+  balance_after: number;
+  created_at: string;
+}
+
 /** 管理员统计概览（GET /api/stats） */
 export interface Stats {
   item_count: number;

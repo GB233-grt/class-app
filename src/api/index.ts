@@ -12,6 +12,7 @@ import type {
   CreateStudentPayload,
   EasterEggVideo,
   FulfillmentStatus,
+  GrowthLedgerEntry,
   Item,
   LedgerEntry,
   LeaderboardEntry,
@@ -122,6 +123,9 @@ export const userApi = {
   /** 获取对普通用户可见的系统配置（只读） */
   getSystemSettings: () =>
     api.get<SystemSettingRecord[]>('/user/system-settings', { cache: 'no-store' }),
+  /** 获取当前登录用户的积分明细（只读，不接受用户 ID 参数） */
+  ledger: (page: PageQuery = {}) =>
+    api.get<Page<GrowthLedgerEntry>>(`/user/ledger${buildPageQuery(page)}`),
   /** 更新当前用户资料（昵称 / 学号） */
   update: (payload: UpdateProfilePayload) => api.put<Student>('/user', payload),
   /** 当前学生的兑换汇总（件数 / 消耗积分），用于分页场景下的准确统计 */

@@ -2,7 +2,7 @@
  * 学生仪表盘：侧边栏导航（积分商店 / 我的记录）+ 积分卡片 + 统计 + 面板
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Coins, Gift, ReceiptText, ScrollText, Settings, ShoppingBag, Trophy } from 'lucide-react';
+import { Activity, Coins, Gift, ReceiptText, ScrollText, Settings, ShoppingBag, Trophy } from 'lucide-react';
 import { SidebarLayout, type SidebarNavGroup } from '../components/layout/SidebarLayout';
 import { StatCard } from '../components/feature/StatCard';
 import { StorePanel } from '../components/feature/student/StorePanel';
@@ -37,6 +37,7 @@ const GROUPS: SidebarNavGroup[] = [
     items: [
       { key: 'history', label: '兑换记录', icon: ReceiptText },
       { key: 'ledger', label: '积分明细', icon: ScrollText },
+      { key: 'growth', label: '我的成长', icon: Activity },
       { key: 'leaderboard', label: '排行榜', icon: Trophy },
     ],
   },
@@ -130,7 +131,13 @@ export default function StudentDashboard() {
     <SidebarLayout
       groups={visibleGroups}
       activeKey={activeTab}
-      onNavigate={(key) => setActiveTab(key as StudentTabKey)}
+      onNavigate={(key) => {
+        if (key === 'growth') {
+          window.location.assign('/growth');
+          return;
+        }
+        setActiveTab(key as StudentTabKey);
+      }}
       feature={isSettings || !leaderboardEnabled ? undefined : {
         title: '积分排行榜',
         description: '看看你在全校排第几名',
