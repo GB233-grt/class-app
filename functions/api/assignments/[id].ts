@@ -13,7 +13,7 @@ export const onRequestGet: PagesFunction<Env, 'id'> = async ({ params, request, 
   const admin = createAdminClient(env);
   const { data: assignment, error: assignmentError } = await admin
     .from('assignments')
-    .select('id, region_id, title, due_at, created_by, created_at, regions(name)')
+    .select('id, region_id, title, due_at, created_by, created_at, assignment_date, subject, regions(name)')
     .eq('id', assignmentId)
     .maybeSingle();
 

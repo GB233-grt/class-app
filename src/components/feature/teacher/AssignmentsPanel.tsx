@@ -1,46 +1,45 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardCheck, Plus, RefreshCw } from 'lucide-react';
-import { assignmentsApi, adminApi } from '../../../api';
+import { useCallback, useEffect, useState } from 'react';
+import { ClipboardCheck, RefreshCw } from 'lucide-react';
+import { assignmentsApi } from '../../../api';
 import { Button } from '../../common/Button';
 import { Card } from '../../common/Card';
 import { Input } from '../../common/Input';
-import { Select } from '../../common/Select';
 import { EmptyState, ErrorNotice } from '../../common/States';
+import { getSchoolDate } from '../../../lib/schoolDate';
 import { getErrorMessage } from '../../../lib/utils';
-import type { Assignment, AssignmentDetail, Region } from '../../../types';
+import type { Assignment, AssignmentDetail } from '../../../types';
 
 export function AssignmentsPanel() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [regions, setRegions] = useState<Region[]>([]);
+  const [date, setDate] = useState(getSchoolDate);
   const [selectedId, setSelectedId] = useState('');
   const [detail, setDetail] = useState<AssignmentDetail | null>(null);
-  const [title, setTitle] = useState('');
-  const [regionId, setRegionId] = useState('');
-  const [dueAt, setDueAt] = useState('');
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const regionById = useMemo(() => new Map(regions.map((region) => [region.id, region.name])), [regions]);
 
   const loadAssignments = useCallback(async () => {
-    const result = await assignmentsApi.list();
+    const result = await assignmentsApi.list(date);
     setAssignments(result);
     return result;
-  }, []);
+  }, [date]);
 
   const loadDetail = useCallback(async (assignmentId: string) => {
-    setDetail(await assignmentsApi.detail(assignmentId));
+    setDetailLoading(true);
+    try {
+      setDetail(await assignmentsApi.detail(assignmentId));
+    } finally {
+      setDetailLoading(false);
+    }
   }, []);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setNotice(null);
     try {
-      await Promise.all([
-        loadAssignments(),
-        adminApi.regions.list().then(setRegions),
-      ]);
+      await loadAssignments();
       if (selectedId) await loadDetail(selectedId);
       setNotice('作业数据已刷新');
     } catch (err) {
@@ -52,11 +51,14 @@ export function AssignmentsPanel() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([assignmentsApi.list(), adminApi.regions.list()])
-      .then(([assignmentList, regionList]) => {
-        if (!active) return;
-        setAssignments(assignmentList);
-        setRegions(regionList);
+    setLoading(true);
+    setError(null);
+    setSelectedId('');
+    setDetail(null);
+    assignmentsApi
+      .list(date)
+      .then((assignmentList) => {
+        if (active) setAssignments(assignmentList);
       })
       .catch((err: unknown) => {
         if (active) setError(getErrorMessage(err, '读取作业数据失败'));
@@ -67,7 +69,7 @@ export function AssignmentsPanel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [date]);
 
   const selectAssignment = async (assignmentId: string) => {
     setSelectedId(assignmentId);
@@ -77,125 +79,80 @@ export function AssignmentsPanel() {
     try {
       await loadDetail(assignmentId);
     } catch (err) {
-      setError(getErrorMessage(err, '读取作业详情失败'));
-    }
-  };
-
-  const createAssignment = async () => {
-    if (!title.trim() || !regionId || !dueAt) {
-      setError('请填写作业名称、授权区域和截止时间');
-      return;
-    }
-    const date = new Date(dueAt);
-    if (Number.isNaN(date.getTime())) {
-      setError('截止时间格式不正确');
-      return;
-    }
-    if (date.getTime() <= Date.now()) {
-      setError('截止时间必须晚于当前时间');
-      return;
-    }
-
-    setSaving(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const created = await assignmentsApi.create({
-        title: title.trim(),
-        region_id: regionId,
-        due_at: date.toISOString(),
-      });
-      setTitle('');
-      setDueAt('');
-      setNotice('作业已创建');
-      await loadAssignments();
-      await selectAssignment(created.id);
-    } catch (err) {
-      setError(getErrorMessage(err, '创建作业失败'));
-    } finally {
-      setSaving(false);
+      setError(getErrorMessage(err, '读取科目详情失败'));
     }
   };
 
   return (
     <div className="animate-fade-up space-y-5">
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-ink-900">作业交齐情况</h2>
-          <p className="mt-1 text-sm text-ink-500">仅显示当前账号获授权区域内的作业与提交快照。</p>
+          <h2 className="font-display text-xl font-bold text-ink-900">作业情况</h2>
+          <p className="mt-1 text-sm text-ink-500">按日期与科目分别记录；仅显示当前账号获授权区域内的数据。</p>
         </div>
-        <Button variant="outline" onClick={() => void refresh()} loading={loading}>
-          <RefreshCw className="h-4 w-4" />
-          手动刷新
-        </Button>
+        <div className="flex items-end gap-3">
+          <Input label="记录日期" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <Button variant="outline" onClick={() => void refresh()} loading={loading}>
+            <RefreshCw className="h-4 w-4" />
+            手动刷新
+          </Button>
+        </div>
       </header>
 
       {error && <ErrorNotice message={error} onRetry={() => void refresh()} />}
       {notice && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
 
-      <Card className="p-5">
-        <h3 className="mb-4 flex items-center gap-2 font-semibold text-ink-900">
-          <Plus className="h-4 w-4 text-brand-600" />
-          创建作业
-        </h3>
-        <div className="grid items-end gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">
-          <Input label="作业名称" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} />
-          <Select label="所属区域" value={regionId} onChange={(event) => setRegionId(event.target.value)}>
-            <option value="">选择授权区域</option>
-            {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
-          </Select>
-          <Input
-            label="截止时间"
-            type="datetime-local"
-            value={dueAt}
-            onChange={(event) => setDueAt(event.target.value)}
-          />
-          <Button onClick={() => void createAssignment()} loading={saving}>创建</Button>
-        </div>
-      </Card>
-
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
         <Card className="p-5">
-          <h3 className="mb-3 font-semibold text-ink-900">作业列表</h3>
+          <h3 className="mb-3 font-semibold text-ink-900">科目记录</h3>
           {loading && assignments.length === 0 ? (
-            <p role="status" className="py-8 text-center text-sm text-ink-500">正在读取作业…</p>
+            <p role="status" className="py-8 text-center text-sm text-ink-500">正在读取记录…</p>
           ) : assignments.length === 0 ? (
-            <EmptyState icon={ClipboardCheck} title="暂无作业" description="创建作业后，可在这里查看交齐情况。" />
+            <EmptyState
+              icon={ClipboardCheck}
+              title="该日期还没有科目记录"
+              description="终端提交当天科目清单后，记录会自动显示在这里。"
+            />
           ) : (
             <ul className="space-y-2">
-              {assignments.map((assignment) => (
-                <li key={assignment.id}>
-                  <button
-                    type="button"
-                    onClick={() => void selectAssignment(assignment.id)}
-                    className={`w-full rounded-lg border px-4 py-3 text-left ${
-                      selectedId === assignment.id
-                        ? 'border-brand-500 bg-brand-50'
-                        : 'border-ink-100 bg-white hover:border-brand-300'
-                    }`}
-                  >
-                    <span className="block font-medium text-ink-900">{assignment.title}</span>
-                    <span className="mt-1 block text-xs text-ink-500">
-                      {regionById.get(assignment.region_id) ?? '已授权区域'} · 截止 {new Date(assignment.due_at).toLocaleString()}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {assignments.map((assignment) => {
+                const subject = assignment.subject ?? assignment.title;
+                return (
+                  <li key={assignment.id}>
+                    <button
+                      type="button"
+                      onClick={() => void selectAssignment(assignment.id)}
+                      className={`w-full rounded-lg border px-4 py-3 text-left ${
+                        selectedId === assignment.id
+                          ? 'border-brand-500 bg-brand-50'
+                          : 'border-ink-100 bg-white hover:border-brand-300'
+                      }`}
+                    >
+                      <span className="block font-medium text-ink-900">{subject}</span>
+                      <span className="mt-1 block text-xs text-ink-500">
+                        {assignment.regions?.name ?? '授权区域'}
+                        {assignment.assignment_date ? ` · ${assignment.assignment_date}` : ''}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Card>
 
         <Card className="min-h-72 p-5">
           {!selectedId ? (
-            <EmptyState icon={ClipboardCheck} title="选择一份作业" description="应交人数、提交人数和未交名单会显示在这里。" />
-          ) : !detail ? (
-            <p role="status" className="py-12 text-center text-sm text-ink-500">正在读取作业详情…</p>
+            <EmptyState icon={ClipboardCheck} title="选择一门科目" description="已交、应交、未交人数与名单会显示在这里。" />
+          ) : detailLoading || !detail ? (
+            <p role="status" className="py-12 text-center text-sm text-ink-500">正在读取科目详情…</p>
           ) : (
             <div>
               <div className="mb-5">
-                <h3 className="text-xl font-bold text-ink-900">{detail.assignment.title}</h3>
+                <h3 className="text-xl font-bold text-ink-900">{detail.assignment.subject ?? detail.assignment.title}</h3>
                 <p className="mt-1 text-sm text-ink-500">
-                  {regionById.get(detail.assignment.region_id) ?? '授权区域'} · 截止 {new Date(detail.assignment.due_at).toLocaleString()}
+                  {detail.assignment.regions?.name ?? '授权区域'}
+                  {detail.assignment.assignment_date ? ` · ${detail.assignment.assignment_date}` : ''}
                 </p>
               </div>
               <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -219,7 +176,7 @@ export function AssignmentsPanel() {
               <section className="mt-6">
                 <h4 className="mb-3 text-lg font-semibold text-ink-900">未交名单（{detail.missing_students.length} 人）</h4>
                 {detail.missing_students.length === 0 ? (
-                  <p className="rounded-lg bg-emerald-50 px-4 py-5 text-sm text-emerald-800">当前没有未交记录。</p>
+                  <p className="rounded-lg bg-emerald-50 px-4 py-5 text-sm text-emerald-800">当前科目没有未交记录。</p>
                 ) : (
                   <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     {detail.missing_students.map((student) => (

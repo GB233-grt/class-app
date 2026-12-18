@@ -12,6 +12,7 @@ import type {
   ChangePasswordPayload,
   CreateItemPayload,
   CreateStudentPayload,
+  DailyRollCall,
   EasterEggVideo,
   FulfillmentStatus,
   GrowthLedgerEntry,
@@ -149,23 +150,26 @@ export const userApi = {
 export const terminalApi = {
   registerDevice: (deviceId: string) =>
     api.post<{ registered: boolean }>('/terminal/device', { device_id: deviceId }),
-  assignments: () => api.get<Pick<Assignment, 'id' | 'title' | 'due_at'>[]>('/terminal/assignments'),
-  roster: (assignmentId: string) =>
-    api.get<{
-      assignment: Pick<Assignment, 'id' | 'title' | 'due_at'>;
-      students: { id: string; name: string; student_no: string | null; missing: boolean }[];
-    }>(`/terminal/assignments/${assignmentId}/roster`),
-  submit: (assignmentId: string, missingStudentIds: string[]) =>
-    api.put<{ submitted: boolean; expected: number; missing: number }>(
-      `/terminal/assignments/${assignmentId}/submissions`,
-      { missing_student_ids: missingStudentIds },
-    ),
+  today: () => api.get<DailyRollCall>('/terminal/today', { cache: 'no-store' }),
+  saveToday: (payload: {
+    date: string;
+    subjects: string[];
+    missing_by_student: { student_id: string; subjects: string[] }[];
+  }) =>
+    api.put<{
+      saved: boolean;
+      date: string;
+      subject_count: number;
+      expected_per_subject: number;
+      missing_count: number;
+    }>('/terminal/today', payload),
 };
 
 export const assignmentsApi = {
-  list: () => api.get<Assignment[]>('/assignments'),
-  create: (payload: { title: string; region_id: string; due_at: string }) =>
-    api.post<Assignment>('/assignments', payload),
+  list: (date?: string) =>
+    api.get<Assignment[]>(`/assignments${date ? `?date=${encodeURIComponent(date)}` : ''}`, {
+      cache: 'no-store',
+    }),
   detail: (assignmentId: string) => api.get<AssignmentDetail>(`/assignments/${assignmentId}`),
 };
 

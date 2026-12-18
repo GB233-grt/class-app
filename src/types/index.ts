@@ -63,7 +63,22 @@ export interface Assignment {
   due_at: string;
   created_by: string;
   created_at: string;
+  assignment_date: string | null;
+  subject: string | null;
   regions?: { name: string } | null;
+}
+
+export interface DailyRollCallStudent {
+  id: string;
+  name: string;
+  student_no: string | null;
+  missing_subjects: string[];
+}
+
+export interface DailyRollCall {
+  date: string;
+  subjects: string[];
+  students: DailyRollCallStudent[];
 }
 
 export interface AssignmentDetail {
