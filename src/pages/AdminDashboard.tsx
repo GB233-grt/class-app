@@ -51,18 +51,21 @@ const GROUPS: SidebarNavGroup[] = [
     ],
   },
   {
-    title: '商品与数据',
+    title: '校园商店',
+    items: [{ key: 'items', label: '商品管理', icon: Package }],
+  },
+  {
+    title: '校园内容',
     items: [
-      { key: 'items', label: '商品管理', icon: Package },
       { key: 'promo', label: '启幕宣传页', icon: Megaphone },
       { key: 'videos', label: '校园视频审核', icon: Video },
     ],
   },
   {
-    title: '系统',
+    title: '系统与账户',
     items: [
-      { key: 'system', label: '系统设置', icon: SlidersHorizontal },
-      { key: 'settings', label: '设置', icon: UserCog },
+      { key: 'system', label: '全局设置', icon: SlidersHorizontal },
+      { key: 'settings', label: '个人账户', icon: UserCog },
     ],
   },
 ];
@@ -93,7 +96,7 @@ export default function AdminDashboard() {
     if (profile?.role !== 'super_admin') return GROUPS;
     return [
       {
-        title: '权限',
+        title: '区域与终端',
         items: [
           { key: 'regions', label: '区域与权限', icon: ShieldCheck },
           { key: 'terminals', label: '点名终端', icon: Tablet },

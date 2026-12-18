@@ -33,21 +33,28 @@ function readTabFromHash(): TeacherTabKey {
 const GROUPS: SidebarNavGroup[] = [
   {
     title: '课堂教学',
-    items: [{ key: 'classroom', label: '课堂模式', icon: Presentation }],
+    items: [
+      { key: 'classroom', label: '课堂模式', icon: Presentation },
+      { key: 'award', label: '学生加分', icon: Award },
+      { key: 'bulk-award', label: '批量加分', icon: FileSpreadsheet },
+    ],
   },
   {
-    title: '教学工具',
+    title: '班级事务',
     items: [
       { key: 'fulfillment', label: '兑换发放', icon: ClipboardList },
       { key: 'assignments', label: '作业情况', icon: ClipboardCheck },
-      { key: 'award', label: '学生加分', icon: Award },
-      { key: 'bulk-award', label: '批量加分', icon: FileSpreadsheet },
+    ],
+  },
+  {
+    title: '校园内容',
+    items: [
       { key: 'promo', label: '启幕宣传页', icon: Megaphone },
       { key: 'videos', label: '校园视频审核', icon: Video },
     ],
   },
   {
-    title: '设置',
+    title: '系统与账户',
     items: [
       { key: 'system', label: '系统设置', icon: SlidersHorizontal },
       { key: 'settings', label: '个人设置', icon: UserCog },

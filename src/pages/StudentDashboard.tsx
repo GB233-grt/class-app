@@ -29,20 +29,23 @@ function readStudentTabFromHash(): StudentTabKey {
 
 const GROUPS: SidebarNavGroup[] = [
   {
-    title: '积分商店',
+    title: '积分商城',
     items: [{ key: 'store', label: '兑换商品', icon: ShoppingBag }],
   },
   {
-    title: '我的记录',
+    title: '积分与成长',
     items: [
-      { key: 'history', label: '兑换记录', icon: ReceiptText },
       { key: 'ledger', label: '积分明细', icon: ScrollText },
       { key: 'growth', label: '我的成长', icon: Activity },
       { key: 'leaderboard', label: '排行榜', icon: Trophy },
     ],
   },
   {
-    title: '我的账户',
+    title: '交易记录',
+    items: [{ key: 'history', label: '兑换记录', icon: ReceiptText }],
+  },
+  {
+    title: '个人账户',
     items: [{ key: 'settings', label: '设置', icon: Settings }],
   },
 ];
