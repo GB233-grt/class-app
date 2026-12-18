@@ -2,7 +2,7 @@
  * 管理员仪表盘：侧边栏导航（用户管理 / 商品与数据 / 系统）+ 统计概览 + 面板
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Boxes, Coins, Megaphone, Package, ShieldCheck, SlidersHorizontal, UserCog, UserPlus, Users, Video } from 'lucide-react';
+import { Boxes, Coins, Megaphone, Package, ShieldCheck, SlidersHorizontal, Tablet, UserCog, UserPlus, Users, Video } from 'lucide-react';
 import { SidebarLayout, type SidebarNavGroup } from '../components/layout/SidebarLayout';
 import { StatCard } from '../components/feature/StatCard';
 import { ItemsPanel } from '../components/feature/admin/ItemsPanel';
@@ -14,12 +14,13 @@ import { EasterEggVideosPanel } from '../components/feature/admin/EasterEggVideo
 import { PromoPagesPanel } from '../components/feature/promo/PromoPagesPanel';
 import { SplashPromo } from '../components/feature/promo/SplashPromo';
 import { SettingsPanel } from '../components/feature/settings/SettingsPanel';
+import { TerminalsPanel } from '../components/feature/admin/TerminalsPanel';
 import { useAuth } from '../hooks/useAuth';
 import { useStats } from '../hooks/useStats';
 import { useStudents } from '../hooks/useStudents';
 import { formatPoints } from '../lib/utils';
 
-type AdminTabKey = 'items' | 'students' | 'create' | 'system' | 'settings' | 'regions' | 'promo' | 'videos';
+type AdminTabKey = 'items' | 'students' | 'create' | 'system' | 'settings' | 'regions' | 'promo' | 'videos' | 'terminals';
 
 /** 支持 #settings / #promo / #regions 之类的锚点直达 */
 const ADMIN_TAB_KEYS: AdminTabKey[] = [
@@ -30,13 +31,14 @@ const ADMIN_TAB_KEYS: AdminTabKey[] = [
   'settings',
   'regions',
   'promo',
+  'terminals',
 ];
 
 function readAdminTabFromHash(allowRegions: boolean): AdminTabKey {
   const raw = window.location.hash.replace('#', '');
   // 兼容旧链接：以前账户页的锚点是 #account
   const hash = (raw === 'account' ? 'settings' : raw) as AdminTabKey;
-  if (hash === 'regions' && !allowRegions) return 'items';
+  if ((hash === 'regions' || hash === 'terminals') && !allowRegions) return 'items';
   return ADMIN_TAB_KEYS.includes(hash) ? hash : 'items';
 }
 
@@ -92,7 +94,10 @@ export default function AdminDashboard() {
     return [
       {
         title: '权限',
-        items: [{ key: 'regions', label: '区域与权限', icon: ShieldCheck }],
+        items: [
+          { key: 'regions', label: '区域与权限', icon: ShieldCheck },
+          { key: 'terminals', label: '点名终端', icon: Tablet },
+        ],
       },
       ...GROUPS,
     ];
@@ -105,7 +110,7 @@ export default function AdminDashboard() {
   );
 
   // 系统设置与账户页不需要侧边栏的特色/历史卡片
-  const hideSideCards = activeTab === 'system' || activeTab === 'settings';
+  const hideSideCards = activeTab === 'system' || activeTab === 'settings' || activeTab === 'terminals';
 
   return (
     <SidebarLayout
@@ -175,6 +180,7 @@ export default function AdminDashboard() {
         {activeTab === 'create' && <CreateStudentPanel />}
         {activeTab === 'system' && <SystemSettingsPanel />}
         {activeTab === 'regions' && profile?.role === 'super_admin' && <RegionsPanel />}
+        {activeTab === 'terminals' && profile?.role === 'super_admin' && <TerminalsPanel />}
         {activeTab === 'promo' && <PromoPagesPanel />}
         {activeTab === 'videos' && <EasterEggVideosPanel />}
         {activeTab === 'settings' && profile && (

@@ -4,7 +4,7 @@
  */
 
 /** 用户角色 */
-export type UserRole = 'student' | 'teacher' | 'admin' | 'super_admin';
+export type UserRole = 'student' | 'teacher' | 'admin' | 'super_admin' | 'terminal';
 
 /** 经管理员审核的校园视频彩蛋目录项 */
 export interface EasterEggVideo {
@@ -54,6 +54,41 @@ export interface Region {
   type: 'campus' | 'grade' | 'class' | 'other';
   parent_id: string | null;
   created_at: string;
+}
+
+export interface Assignment {
+  id: string;
+  region_id: string;
+  title: string;
+  due_at: string;
+  created_by: string;
+  created_at: string;
+  regions?: { name: string } | null;
+}
+
+export interface AssignmentDetail {
+  assignment: Assignment;
+  expected: number;
+  submitted: number;
+  missing: number;
+  completion_rate: number;
+  missing_students: { id: string; name: string; student_no: string | null }[];
+}
+
+export interface TerminalDevice {
+  device_id: string;
+  created_at: string;
+  last_seen_at: string;
+}
+
+export interface TerminalAccount {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+  region_id: string;
+  region_name: string;
+  devices: TerminalDevice[];
 }
 
 /** 区域授权（用户 ↔ 区域） */

@@ -16,7 +16,7 @@ export interface Env {
 }
 
 /** 角色：学生 / 教师 / 区域管理员 / 超级管理员 */
-export type UserRole = 'student' | 'teacher' | 'admin' | 'super_admin';
+export type UserRole = 'student' | 'teacher' | 'admin' | 'super_admin' | 'terminal';
 
 /** 学生表行结构 */
 export interface Student {

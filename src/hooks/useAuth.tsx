@@ -12,8 +12,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { authApi } from '../api';
+import { authApi, terminalApi } from '../api';
 import { clearSession, readSession, writeSession } from '../lib/session';
+import { getTerminalDeviceId } from '../lib/terminalDevice';
 import type { Student } from '../types';
 
 interface AuthContextValue {
@@ -50,13 +51,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const registerTerminalDevice = useCallback(async () => {
+    await terminalApi.registerDevice(getTerminalDeviceId());
+  }, []);
+
   useEffect(() => {
     let mounted = true;
 
     // 启动时从本地存储恢复会话
     void (async () => {
       if (readSession()) {
-        await loadProfile();
+        const me = await loadProfile();
+        if (me?.role === 'terminal') {
+          try {
+            await registerTerminalDevice();
+          } catch {
+            clearSession();
+            setProfile(null);
+          }
+        }
       }
       if (mounted) {
         setInitializing(false);
@@ -66,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, [loadProfile]);
+  }, [loadProfile, registerTerminalDevice]);
 
   const login = useCallback(
     async (email: string, password: string, turnstileToken?: string) => {
@@ -79,13 +92,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refresh_token: result.refresh_token,
         expires_at: result.expires_at,
       });
-      const me = await loadProfile();
-      if (!me) {
-        // 登录成功但 students 表没有对应资料（种子数据未执行）
-        throw new Error('登录成功，但系统中没有该账号的学生资料，请联系管理员核对');
+      let profileLoaded = false;
+      try {
+        const me = await authApi.me();
+        profileLoaded = true;
+        if (me.role === 'terminal') {
+          await registerTerminalDevice();
+        }
+        setProfile(me);
+      } catch (error) {
+        clearSession();
+        setProfile(null);
+        if (profileLoaded) {
+          throw error;
+        }
+        throw new Error('登录成功，但无法验证账号资料或终端设备，请联系管理员核对');
       }
     },
-    [loadProfile],
+    [registerTerminalDevice],
   );
 
   const logout = useCallback(async () => {

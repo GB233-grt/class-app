@@ -6,6 +6,6 @@ import { requireAuth } from '../../lib/auth';
 import type { Env } from '../../lib/types';
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const ctx = await requireAuth(env, request);
+  const ctx = await requireAuth(env, request, { allowTerminal: true });
   return jsonResponse(ctx.profile);
 };

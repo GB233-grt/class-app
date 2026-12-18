@@ -7,6 +7,8 @@ import type {
   AwardBatchResponse,
   AwardPayload,
   AwardResponse,
+  Assignment,
+  AssignmentDetail,
   ChangePasswordPayload,
   CreateItemPayload,
   CreateStudentPayload,
@@ -28,6 +30,7 @@ import type {
   Stats,
   Student,
   StudentTagsResponse,
+  TerminalAccount,
   UpdateProfilePayload,
   UserRole,
 } from '../types';
@@ -143,8 +146,38 @@ export const userApi = {
   deleteAccount: (password: string) => api.delete<{ message: string }>('/user', { old_password: password }),
 };
 
+export const terminalApi = {
+  registerDevice: (deviceId: string) =>
+    api.post<{ registered: boolean }>('/terminal/device', { device_id: deviceId }),
+  assignments: () => api.get<Pick<Assignment, 'id' | 'title' | 'due_at'>[]>('/terminal/assignments'),
+  roster: (assignmentId: string) =>
+    api.get<{
+      assignment: Pick<Assignment, 'id' | 'title' | 'due_at'>;
+      students: { id: string; name: string; student_no: string | null; missing: boolean }[];
+    }>(`/terminal/assignments/${assignmentId}/roster`),
+  submit: (assignmentId: string, missingStudentIds: string[]) =>
+    api.put<{ submitted: boolean; expected: number; missing: number }>(
+      `/terminal/assignments/${assignmentId}/submissions`,
+      { missing_student_ids: missingStudentIds },
+    ),
+};
+
+export const assignmentsApi = {
+  list: () => api.get<Assignment[]>('/assignments'),
+  create: (payload: { title: string; region_id: string; due_at: string }) =>
+    api.post<Assignment>('/assignments', payload),
+  detail: (assignmentId: string) => api.get<AssignmentDetail>(`/assignments/${assignmentId}`),
+};
+
 /** 管理员设置（管理员） */
 export const adminApi = {
+  terminals: {
+    list: () => api.get<TerminalAccount[]>('/admin/terminals'),
+    create: (payload: { name: string; email: string; password: string; region_id: string }) =>
+      api.post<{ id: string; name: string; email: string; region_id: string }>('/admin/terminals', payload),
+    clearDevices: (terminalId: string) =>
+      api.delete<{ message: string }>(`/admin/terminals/${terminalId}/devices`),
+  },
   /** 经审核的校园视频目录管理（教师提交、管理员审核/上下线，均受区域授权） */
   easterEggVideos: {
     list: (status?: 'pending' | 'approved' | 'rejected') =>

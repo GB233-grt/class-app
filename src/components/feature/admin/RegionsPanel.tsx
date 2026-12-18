@@ -31,6 +31,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
   teacher: '教师',
   admin: '区域管理员',
   super_admin: '超级管理员',
+  terminal: '点名终端',
 };
 
 /** 按父子关系把扁平列表排成树，附带层级用于缩进 */
@@ -96,7 +97,7 @@ export function RegionsPanel() {
 
   /** 可被授权的账号：教师 / 管理员 / 超级管理员 */
   const staffUsers = useMemo(
-    () => users.filter((u) => u.role !== 'student'),
+    () => users.filter((u) => u.role !== 'student' && u.role !== 'terminal'),
     [users],
   );
 
@@ -321,7 +322,7 @@ export function RegionsPanel() {
         </p>
         <ul className="divide-y divide-ink-100 rounded-lg border border-ink-100">
           {users
-            .filter((user) => user.role !== 'student')
+            .filter((user) => user.role !== 'student' && user.role !== 'terminal')
             .map((user) => (
               <li key={user.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                 <div className="text-sm">

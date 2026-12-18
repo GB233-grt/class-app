@@ -34,6 +34,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if ((user as { role: string }).role === 'student') {
     throw new HttpError(400, '学生账号不需要区域授权（学生通过所属区域归属）');
   }
+  if ((user as { role: string }).role === 'terminal') {
+    throw new HttpError(400, '终端账号只能绑定一个区域，请在点名终端管理中调整');
+  }
 
   const { error } = await admin
     .from('region_members')

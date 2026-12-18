@@ -20,6 +20,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   let query = createUserClient(env, ctx.token)
     .from('students')
     .select('id, name, student_no, email, role, points, region_id, public_tags, created_at')
+    .neq('role', 'terminal')
     .order('created_at', { ascending: true });
 
   if (!ctx.regionScope.isSuperAdmin) {

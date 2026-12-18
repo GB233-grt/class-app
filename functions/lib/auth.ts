@@ -37,8 +37,12 @@ function extractToken(request: Request): string {
   return token;
 }
 
-/** 登录校验：任何已登录用户可通过 */
-export async function requireAuth(env: Env, request: Request): Promise<AuthContext> {
+/** 登录校验；终端账号默认被拒绝，仅终端专用与身份接口可显式放行 */
+export async function requireAuth(
+  env: Env,
+  request: Request,
+  options: { allowTerminal?: boolean } = {},
+): Promise<AuthContext> {
   const token = extractToken(request);
   const client = createUserClient(env, token);
 
@@ -62,10 +66,17 @@ export async function requireAuth(env: Env, request: Request): Promise<AuthConte
   }
 
   const typedProfile = profile as Student;
+  if (typedProfile.role === 'terminal' && !options.allowTerminal) {
+    throw new HttpError(403, '点名终端账号仅可访问终端功能');
+  }
   const isSuperAdmin = typedProfile.role === 'super_admin';
   const isAdmin = typedProfile.role === 'admin' || isSuperAdmin;
   const isTeacher = typedProfile.role === 'teacher';
   const isStaff = isAdmin || isTeacher;
+  const regionScope =
+    isStaff || typedProfile.role === 'terminal'
+      ? await loadRegionScope(env, typedProfile, token)
+      : FULL_SCOPE;
 
   return {
     token,
@@ -75,7 +86,7 @@ export async function requireAuth(env: Env, request: Request): Promise<AuthConte
     isAdmin,
     isTeacher,
     isStaff,
-    regionScope: isStaff ? await loadRegionScope(env, typedProfile, token) : FULL_SCOPE,
+    regionScope,
   };
 }
 
@@ -104,4 +115,29 @@ export async function requireStaff(env: Env, request: Request): Promise<AuthCont
     throw new HttpError(403, '没有权限执行该操作');
   }
   return ctx;
+}
+
+/** 点名终端校验，并要求恰好绑定一个区域 */
+export async function requireTerminal(
+  env: Env,
+  request: Request,
+): Promise<AuthContext & { terminalRegionId: string }> {
+  const ctx = await requireAuth(env, request, { allowTerminal: true });
+  if (ctx.profile.role !== 'terminal') {
+    throw new HttpError(403, '仅点名终端账号可访问');
+  }
+
+  const { data, error } = await createUserClient(env, ctx.token)
+    .from('region_members')
+    .select('region_id')
+    .eq('user_id', ctx.userId);
+
+  if (error) {
+    throw new HttpError(500, '读取终端区域授权失败');
+  }
+  if (!data || data.length !== 1) {
+    throw new HttpError(403, '终端账号必须且只能绑定一个区域，请联系超级管理员');
+  }
+
+  return { ...ctx, terminalRegionId: data[0].region_id };
 }

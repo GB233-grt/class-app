@@ -10,6 +10,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import UserTermsPage from './pages/UserTermsPage';
 import UsageGuidePage from './pages/UsageGuidePage';
 import StudentGrowthPage from './pages/StudentGrowthPage';
+import TerminalPage from './pages/TerminalPage';
 
 /** 用户守则公开路径：兼容站内无后缀路由与 README 中既有的 .md 链接 */
 function isPublicTermsPath(pathname: string): boolean {
@@ -61,6 +62,10 @@ export default function App() {
     }
     window.location.replace('/');
     return <PageLoader />;
+  }
+
+  if (profile.role === 'terminal') {
+    return <TerminalPage />;
   }
 
   // 按角色进入对应仪表盘

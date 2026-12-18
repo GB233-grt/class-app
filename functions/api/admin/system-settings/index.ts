@@ -9,7 +9,11 @@ import { createAdminClient } from '../../../lib/supabase';
 import type { Env } from '../../../lib/types';
 
 /** 允许通过接口修改的配置键（白名单，防止任意写入） */
-const ALLOWED_KEYS = ['allow_profile_edit', 'leaderboard_enabled'] as const;
+const ALLOWED_KEYS = [
+  'allow_profile_edit',
+  'leaderboard_enabled',
+  'terminal_device_limit',
+] as const;
 
 interface SettingsBody {
   key: string;
@@ -46,14 +50,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!ALLOWED_KEYS.includes(body.key as (typeof ALLOWED_KEYS)[number])) {
     throw new HttpError(400, '不支持的配置项');
   }
-  if (
-    typeof body.value !== 'object' ||
-    body.value === null ||
-    typeof body.value.enabled !== 'boolean'
-  ) {
+  if (typeof body.value !== 'object' || body.value === null || Array.isArray(body.value)) {
     throw new HttpError(400, '配置值格式不正确');
   }
-  if (body.key === 'leaderboard_enabled' ? !auth.isStaff : !auth.isAdmin) {
+  if (body.key === 'terminal_device_limit') {
+    if (!auth.isSuperAdmin) throw new HttpError(403, '只有超级管理员可以修改终端设备上限');
+    if (body.value.max_devices !== 1 && body.value.max_devices !== 2) {
+      throw new HttpError(400, '终端设备上限只能设为 1 或 2');
+    }
+  } else if (typeof body.value.enabled !== 'boolean') {
+    throw new HttpError(400, '配置值格式不正确');
+  }
+  if (body.key === 'leaderboard_enabled' ? !auth.isStaff : body.key !== 'terminal_device_limit' && !auth.isAdmin) {
     throw new HttpError(403, '没有权限修改该配置');
   }
 

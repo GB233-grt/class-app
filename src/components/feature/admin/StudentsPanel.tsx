@@ -21,6 +21,7 @@ import type { Student } from '../../../types';
 
 export function StudentsPanel() {
   const { students, loading, error, refresh } = useStudents();
+  const visibleStudents = students.filter((student) => student.role !== 'terminal');
   const { showToast } = useToast();
   const [selected, setSelected] = useState<Student | null>(null);
   const [tagTarget, setTagTarget] = useState<Student | null>(null);
@@ -196,7 +197,7 @@ export function StudentsPanel() {
       ) : (
         <DataTable
           columns={columns}
-          rows={students}
+          rows={visibleStudents}
           rowKey={(student) => student.id}
           loading={loading}
           emptyText={'暂无学生，请前往「新建学生」标签页创建'}

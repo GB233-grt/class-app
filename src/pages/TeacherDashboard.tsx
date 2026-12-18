@@ -2,9 +2,10 @@
  * 教师仪表盘：侧边栏导航（教学工具 / 系统与个人设置）+ 欢迎横幅 + 面板
  */
 import { useEffect, useState } from 'react';
-import { Award, ClipboardList, FileSpreadsheet, GraduationCap, Megaphone, Presentation, SlidersHorizontal, UserCog, Video } from 'lucide-react';
+import { Award, ClipboardCheck, ClipboardList, FileSpreadsheet, GraduationCap, Megaphone, Presentation, SlidersHorizontal, UserCog, Video } from 'lucide-react';
 import { SidebarLayout, type SidebarNavGroup } from '../components/layout/SidebarLayout';
 import { FulfillmentPanel } from '../components/feature/teacher/FulfillmentPanel';
+import { AssignmentsPanel } from '../components/feature/teacher/AssignmentsPanel';
 import { AwardPointsPanel } from '../components/feature/teacher/AwardPointsPanel';
 import { BulkAwardPanel } from '../components/feature/teacher/BulkAwardPanel';
 import { ClassroomMode } from '../components/feature/teacher/ClassroomMode';
@@ -17,9 +18,9 @@ import { redemptionsApi } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import type { StaffRedemption } from '../types';
 
-type TeacherTabKey = 'classroom' | 'fulfillment' | 'award' | 'bulk-award' | 'promo' | 'videos' | 'system' | 'settings';
+type TeacherTabKey = 'classroom' | 'fulfillment' | 'assignments' | 'award' | 'bulk-award' | 'promo' | 'videos' | 'system' | 'settings';
 
-const TAB_KEYS: TeacherTabKey[] = ['classroom', 'fulfillment', 'award', 'bulk-award', 'promo', 'videos', 'system', 'settings'];
+const TAB_KEYS: TeacherTabKey[] = ['classroom', 'fulfillment', 'assignments', 'award', 'bulk-award', 'promo', 'videos', 'system', 'settings'];
 
 /** 支持通过 #classroom 之类的锚点直达某个标签页（方便老师收藏「课堂模式」） */
 function readTabFromHash(): TeacherTabKey {
@@ -38,6 +39,7 @@ const GROUPS: SidebarNavGroup[] = [
     title: '教学工具',
     items: [
       { key: 'fulfillment', label: '兑换发放', icon: ClipboardList },
+      { key: 'assignments', label: '作业情况', icon: ClipboardCheck },
       { key: 'award', label: '学生加分', icon: Award },
       { key: 'bulk-award', label: '批量加分', icon: FileSpreadsheet },
       { key: 'promo', label: '启幕宣传页', icon: Megaphone },
@@ -155,6 +157,7 @@ export default function TeacherDashboard() {
 
         {/* 面板内容 */}
         {activeTab === 'fulfillment' && <FulfillmentPanel />}
+        {activeTab === 'assignments' && <AssignmentsPanel />}
         {activeTab === 'award' && <AwardPointsPanel />}
         {activeTab === 'bulk-award' && <BulkAwardPanel />}
         {activeTab === 'promo' && <PromoPagesPanel />}
