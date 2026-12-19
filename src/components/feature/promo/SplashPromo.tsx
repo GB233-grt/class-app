@@ -17,11 +17,7 @@ export function SplashPromo() {
     if (!item) return;
     trackClick();
     if (item.link_url) {
-      if (item.link_url.startsWith('/')) {
-        window.location.href = item.link_url;
-      } else {
-        window.open(item.link_url, '_blank', 'noopener,noreferrer');
-      }
+      window.location.href = item.link_url;
     }
     close();
   }, [close, item, trackClick]);

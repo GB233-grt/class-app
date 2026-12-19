@@ -8,7 +8,7 @@
  * 交互：公告导航、ESC 关闭、点击遮罩关闭、打开时锁定 body 滚动并把焦点移入弹窗。
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { ExternalLink, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 
 export interface PromoDialogProps {
@@ -192,7 +192,7 @@ export function PromoDialog({
                   className="inline-flex items-center gap-1.5 rounded-md bg-[#c69a62] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#b58850] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c69a62]/50"
                 >
                   {linkLabel || '了解更多'}
-                  <ExternalLink className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             )}
