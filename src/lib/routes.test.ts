@@ -20,6 +20,7 @@ describe('isKnownAppRoute', () => {
   it('accepts direct growth and public document routes', () => {
     expect(isKnownAppRoute('/growth', '', 'student')).toBe(true);
     expect(isKnownAppRoute('/docs/user-terms.md', '', null)).toBe(true);
+    expect(isKnownAppRoute('/docs/privacy-policy', '', null)).toBe(true);
     expect(isKnownAppRoute('/docs/usage-guide/', '', null)).toBe(true);
   });
 

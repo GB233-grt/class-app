@@ -9,6 +9,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import TeacherDashboard from './pages/TeacherDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import UserTermsPage from './pages/UserTermsPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import UsageGuidePage from './pages/UsageGuidePage';
 import StudentGrowthPage from './pages/StudentGrowthPage';
 import TerminalPage from './pages/TerminalPage';
@@ -19,6 +20,10 @@ import { getRoleHomeHref, isKnownAppRoute } from './lib/routes';
 function isPublicTermsPath(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   return normalized === '/docs/user-terms' || normalized === '/docs/user-terms.md';
+}
+
+function isPublicPrivacyPath(pathname: string): boolean {
+  return (pathname.replace(/\/+$/, '') || '/') === '/docs/privacy-policy';
 }
 
 /** 未登录访问业务页时，记下目标，登录后可返回原页 */
@@ -48,11 +53,15 @@ export default function App() {
   const { pathname, hash } = location;
   const isGrowthPage = pathname.replace(/\/+$/, '') === '/growth';
   const isTermsPage = isPublicTermsPath(pathname);
+  const isPrivacyPage = isPublicPrivacyPath(pathname);
   const isUsageGuide = pathname.replace(/\/+$/, '') === '/docs/usage-guide';
 
-  // 用户守则与功能指南均为公开静态路由，不经过 Auth 登录守卫
+  // 法律文件与功能指南均为公开静态路由，不经过 Auth 登录守卫
   if (isTermsPage) {
     return <UserTermsPage />;
+  }
+  if (isPrivacyPage) {
+    return <PrivacyPolicyPage />;
   }
   if (isUsageGuide) {
     return <UsageGuidePage />;

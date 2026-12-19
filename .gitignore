@@ -9,6 +9,9 @@ dist/
 .env.*.local
 .dev.vars
 
+# 部署实例的公开隐私政策信息；只留 example 模板在仓库
+/public/privacy-policy.config.json
+
 # 日志与系统文件
 *.log
 npm-debug.log*

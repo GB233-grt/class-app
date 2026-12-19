@@ -32,6 +32,7 @@ function isPublicPath(pathname: string): boolean {
   return (
     pathname === '/docs/user-terms' ||
     pathname === '/docs/user-terms.md' ||
+    pathname === '/docs/privacy-policy' ||
     pathname === '/docs/usage-guide'
   );
 }
