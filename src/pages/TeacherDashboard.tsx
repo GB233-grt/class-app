@@ -76,7 +76,11 @@ export default function TeacherDashboard() {
 
   // 支持浏览器前进/后退
   useEffect(() => {
-    const onHashChange = () => setActiveTab(readTabFromHash());
+    const onHashChange = () => {
+      const raw = window.location.hash.replace(/^#/, '');
+      const hash = raw === 'account' ? 'settings' : raw;
+      if (TAB_KEYS.includes(hash as TeacherTabKey)) setActiveTab(hash as TeacherTabKey);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);

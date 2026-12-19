@@ -69,7 +69,10 @@ export default function StudentDashboard() {
 
   // 支持浏览器前进/后退
   useEffect(() => {
-    const onHashChange = () => setActiveTab(readStudentTabFromHash());
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#/, '') as StudentTabKey;
+      if (STUDENT_TAB_KEYS.includes(hash)) setActiveTab(hash);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);

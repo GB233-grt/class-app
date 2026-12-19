@@ -1,6 +1,7 @@
 /**
  * 根组件：根据登录状态与角色渲染对应页面
  */
+import { useEffect, useState } from 'react';
 import { useAuth } from './hooks/useAuth';
 import { PageLoader } from './components/common/Spinner';
 import LoginPage from './pages/LoginPage';
@@ -11,6 +12,8 @@ import UserTermsPage from './pages/UserTermsPage';
 import UsageGuidePage from './pages/UsageGuidePage';
 import StudentGrowthPage from './pages/StudentGrowthPage';
 import TerminalPage from './pages/TerminalPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { getRoleHomeHref, isKnownAppRoute } from './lib/routes';
 
 /** 用户守则公开路径：兼容站内无后缀路由与 README 中既有的 .md 链接 */
 function isPublicTermsPath(pathname: string): boolean {
@@ -27,7 +30,22 @@ function redirectToLogin(pathname: string, search: string, hash: string): void {
 
 export default function App() {
   const { profile, initializing } = useAuth();
-  const pathname = window.location.pathname;
+  const [location, setLocation] = useState(() => ({
+    pathname: window.location.pathname,
+    hash: window.location.hash,
+  }));
+  useEffect(() => {
+    const updateLocation = () =>
+      setLocation({ pathname: window.location.pathname, hash: window.location.hash });
+    window.addEventListener('hashchange', updateLocation);
+    window.addEventListener('popstate', updateLocation);
+    return () => {
+      window.removeEventListener('hashchange', updateLocation);
+      window.removeEventListener('popstate', updateLocation);
+    };
+  }, []);
+
+  const { pathname, hash } = location;
   const isGrowthPage = pathname.replace(/\/+$/, '') === '/growth';
   const isTermsPage = isPublicTermsPath(pathname);
   const isUsageGuide = pathname.replace(/\/+$/, '') === '/docs/usage-guide';
@@ -40,14 +58,17 @@ export default function App() {
     return <UsageGuidePage />;
   }
 
-  // 根路径保持登录页行为；其他未登录业务路由记下原路径并跳到根路径登录页
-  if (!initializing && !profile && pathname !== '/') {
-    redirectToLogin(pathname, window.location.search, window.location.hash);
+  if (initializing) {
     return <PageLoader />;
   }
 
-  // 首次会话探测中
-  if (initializing) {
+  if (!isKnownAppRoute(pathname, hash, profile?.role ?? null)) {
+    return <NotFoundPage homeHref={getRoleHomeHref(profile?.role ?? null)} />;
+  }
+
+  // 根路径保持登录页行为；其他未登录业务路由记下原路径并跳到根路径登录页
+  if (!initializing && !profile && pathname !== '/') {
+    redirectToLogin(pathname, window.location.search, window.location.hash);
     return <PageLoader />;
   }
 
@@ -60,8 +81,6 @@ export default function App() {
     if (profile.role === 'student') {
       return <StudentGrowthPage />;
     }
-    window.location.replace('/');
-    return <PageLoader />;
   }
 
   if (profile.role === 'terminal') {

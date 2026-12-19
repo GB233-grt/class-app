@@ -84,7 +84,13 @@ export default function AdminDashboard() {
   }, [activeTab]);
 
   useEffect(() => {
-    const onHashChange = () => setActiveTab(readAdminTabFromHash(allowRegions));
+    const onHashChange = () => {
+      const raw = window.location.hash.replace(/^#/, '');
+      const hash = raw === 'account' ? 'settings' : raw;
+      if (!ADMIN_TAB_KEYS.includes(hash as AdminTabKey)) return;
+      if ((hash === 'regions' || hash === 'terminals') && !allowRegions) return;
+      setActiveTab(hash as AdminTabKey);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [allowRegions]);
