@@ -3,6 +3,7 @@
  */
 import { HttpError, jsonResponse } from '../../../../lib/http';
 import { requireTerminal } from '../../../../lib/auth';
+import { getSchoolDate } from '../../../../lib/schoolDate';
 import { createAdminClient } from '../../../../lib/supabase';
 import type { Env } from '../../../../lib/types';
 
@@ -12,13 +13,43 @@ export const onRequestGet: PagesFunction<Env, 'id'> = async ({ params, request, 
   const admin = createAdminClient(env);
   const { data: assignment, error: assignmentError } = await admin
     .from('assignments')
-    .select('id, title, due_at, region_id')
+    .select('id, title, subject, due_at, region_id, assignment_date')
     .eq('id', assignmentId)
     .maybeSingle();
 
   if (assignmentError) throw new HttpError(500, '读取作业失败');
-  if (!assignment || assignment.region_id !== ctx.terminalRegionId) {
+  if (
+    !assignment ||
+    assignment.region_id !== ctx.terminalRegionId ||
+    assignment.assignment_date !== getSchoolDate()
+  ) {
     throw new HttpError(404, '作业不存在或不属于当前终端区域');
+  }
+
+  const { data: snapshot, error: snapshotError } = await admin
+    .from('assignment_submissions')
+    .select('student_id, student_name, student_no, status')
+    .eq('assignment_id', assignmentId)
+    .order('student_name', { ascending: true });
+  if (snapshotError) throw new HttpError(500, '读取作业应交名单快照失败');
+
+  if ((snapshot ?? []).length > 0) {
+    return jsonResponse({
+      assignment: {
+        id: assignment.id,
+        title: assignment.title,
+        subject: assignment.subject,
+        due_at: assignment.due_at,
+      },
+      students: (snapshot ?? [])
+        .filter((student) => student.student_id !== null)
+        .map((student) => ({
+          id: student.student_id as string,
+          name: student.student_name,
+          student_no: student.student_no,
+          missing: student.status === 'missing',
+        })),
+    });
   }
 
   const { data: students, error: studentError } = await admin
@@ -29,18 +60,16 @@ export const onRequestGet: PagesFunction<Env, 'id'> = async ({ params, request, 
     .order('name', { ascending: true });
   if (studentError) throw new HttpError(500, '读取应交学生名单失败');
 
-  const { data: existing, error: submissionError } = await admin
-    .from('assignment_submissions')
-    .select('student_id, status')
-    .eq('assignment_id', assignmentId);
-  if (submissionError) throw new HttpError(500, '读取现有点名记录失败');
-
-  const statusByStudent = new Map((existing ?? []).map((row) => [row.student_id, row.status]));
   return jsonResponse({
-    assignment: { id: assignment.id, title: assignment.title, due_at: assignment.due_at },
+    assignment: {
+      id: assignment.id,
+      title: assignment.title,
+      subject: assignment.subject,
+      due_at: assignment.due_at,
+    },
     students: (students ?? []).map((student) => ({
       ...student,
-      missing: statusByStudent.get(student.id) === 'missing',
+      missing: false,
     })),
   });
 };

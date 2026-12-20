@@ -9,10 +9,13 @@ import type {
   AwardResponse,
   Assignment,
   AssignmentDetail,
+  AssignmentRegion,
+  AssignmentRoster,
   ChangePasswordPayload,
   CreateItemPayload,
   CreateStudentPayload,
   DailyRollCall,
+  DailyRollCallAssignment,
   EasterEggVideo,
   FulfillmentStatus,
   GrowthLedgerEntry,
@@ -151,18 +154,15 @@ export const terminalApi = {
   registerDevice: (deviceId: string) =>
     api.post<{ registered: boolean }>('/terminal/device', { device_id: deviceId }),
   today: () => api.get<DailyRollCall>('/terminal/today', { cache: 'no-store' }),
-  saveToday: (payload: {
-    date: string;
-    subjects: string[];
-    missing_by_student: { student_id: string; subjects: string[] }[];
-  }) =>
-    api.put<{
-      saved: boolean;
-      date: string;
-      subject_count: number;
-      expected_per_subject: number;
-      missing_count: number;
-    }>('/terminal/today', payload),
+  createAssignment: (payload: { date: string; subject: string; title: string }) =>
+    api.post<DailyRollCallAssignment>('/terminal/assignments', payload),
+  roster: (assignmentId: string) =>
+    api.get<AssignmentRoster>(`/terminal/assignments/${assignmentId}/roster`, { cache: 'no-store' }),
+  saveSubmissions: (assignmentId: string, missing_student_ids: string[]) =>
+    api.put<{ submitted: boolean; expected: number; missing: number }>(
+      `/terminal/assignments/${assignmentId}/submissions`,
+      { missing_student_ids },
+    ),
 };
 
 export const assignmentsApi = {
@@ -170,7 +170,19 @@ export const assignmentsApi = {
     api.get<Assignment[]>(`/assignments${date ? `?date=${encodeURIComponent(date)}` : ''}`, {
       cache: 'no-store',
     }),
+  regions: () => api.get<AssignmentRegion[]>('/assignments/regions', { cache: 'no-store' }),
   detail: (assignmentId: string) => api.get<AssignmentDetail>(`/assignments/${assignmentId}`),
+  create: (payload: { region_id: string; assignment_date: string; subject: string; title: string }) =>
+    api.post<Assignment>('/assignments', payload),
+  update: (assignmentId: string, payload: { title: string; subject: string }) =>
+    api.put<Assignment>(`/assignments/${assignmentId}`, payload),
+  remove: (assignmentId: string) =>
+    api.delete<{ message: string }>(`/assignments/${assignmentId}`),
+  saveSubmissions: (assignmentId: string, missing_student_ids: string[]) =>
+    api.put<{ updated: boolean; expected: number; submitted: number; missing: number }>(
+      `/assignments/${assignmentId}/submissions`,
+      { missing_student_ids },
+    ),
 };
 
 /** 管理员设置（管理员） */

@@ -1,22 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { collectMissingSubjects } from './dailyRollCall';
+import { summarizeDailyAssignments } from './dailyRollCall';
 
-describe('collectMissingSubjects', () => {
-  it('keeps missing states isolated by subject for each student', () => {
-    const result = collectMissingSubjects(
+describe('summarizeDailyAssignments', () => {
+  it('keeps counts isolated for multiple assignments of the same subject', () => {
+    const result = summarizeDailyAssignments(
       [
-        { id: 'physics', subject: '物理' },
-        { id: 'math', subject: '数学' },
+        { id: 'physics-homework', subject: '物理' },
+        { id: 'physics-dictation', subject: '物理' },
       ],
       [
-        { assignment_id: 'physics', student_id: 'student-a', status: 'missing' },
-        { assignment_id: 'math', student_id: 'student-a', status: 'submitted' },
-        { assignment_id: 'physics', student_id: 'student-b', status: 'submitted' },
-        { assignment_id: 'math', student_id: 'student-b', status: 'missing' },
+        { assignment_id: 'physics-homework', status: 'missing' },
+        { assignment_id: 'physics-homework', status: 'submitted' },
+        { assignment_id: 'physics-dictation', status: 'submitted' },
       ],
     );
 
-    expect([...(result.get('student-a') ?? [])]).toEqual(['物理']);
-    expect([...(result.get('student-b') ?? [])]).toEqual(['数学']);
+    expect(result.get('physics-homework')).toEqual({ expected: 2, missing: 1 });
+    expect(result.get('physics-dictation')).toEqual({ expected: 1, missing: 0 });
   });
 });

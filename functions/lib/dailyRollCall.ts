@@ -1,30 +1,32 @@
-interface SubjectAssignment {
+interface Assignment {
   id: string;
-  subject: string;
+  subject?: string | null;
 }
 
-interface StudentSubmission {
+interface Submission {
   assignment_id: string;
-  student_id: string | null;
   status: string;
 }
 
-export function collectMissingSubjects(
-  assignments: SubjectAssignment[],
-  submissions: StudentSubmission[],
-): Map<string, Set<string>> {
-  const subjectByAssignment = new Map(assignments.map(({ id, subject }) => [id, subject]));
-  const missingByStudent = new Map<string, Set<string>>();
+export interface AssignmentSubmissionCounts {
+  expected: number;
+  missing: number;
+}
+
+export function summarizeDailyAssignments(
+  assignments: Assignment[],
+  submissions: Submission[],
+): Map<string, AssignmentSubmissionCounts> {
+  const counts = new Map(
+    assignments.map(({ id }) => [id, { expected: 0, missing: 0 } satisfies AssignmentSubmissionCounts]),
+  );
 
   for (const submission of submissions) {
-    if (!submission.student_id || submission.status !== 'missing') continue;
-    const subject = subjectByAssignment.get(submission.assignment_id);
-    if (!subject) continue;
-
-    const subjects = missingByStudent.get(submission.student_id) ?? new Set<string>();
-    subjects.add(subject);
-    missingByStudent.set(submission.student_id, subjects);
+    const assignmentCounts = counts.get(submission.assignment_id);
+    if (!assignmentCounts) continue;
+    assignmentCounts.expected += 1;
+    if (submission.status === 'missing') assignmentCounts.missing += 1;
   }
 
-  return missingByStudent;
+  return counts;
 }

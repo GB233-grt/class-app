@@ -3,6 +3,7 @@
  */
 import { HttpError, jsonResponse, readJson } from '../../../../lib/http';
 import { requireTerminal } from '../../../../lib/auth';
+import { getSchoolDate } from '../../../../lib/schoolDate';
 import { createAdminClient } from '../../../../lib/supabase';
 import type { Env } from '../../../../lib/types';
 
@@ -24,24 +25,42 @@ export const onRequestPut: PagesFunction<Env, 'id'> = async ({ params, request, 
   const admin = createAdminClient(env);
   const { data: assignment, error: assignmentError } = await admin
     .from('assignments')
-    .select('id, region_id, due_at')
+    .select('id, region_id, due_at, assignment_date')
     .eq('id', assignmentId)
     .maybeSingle();
   if (assignmentError) throw new HttpError(500, '读取作业失败');
-  if (!assignment || assignment.region_id !== ctx.terminalRegionId) {
+  if (
+    !assignment ||
+    assignment.region_id !== ctx.terminalRegionId ||
+    assignment.assignment_date !== getSchoolDate()
+  ) {
     throw new HttpError(404, '作业不存在或不属于当前终端区域');
   }
 
-  const { data: students, error: studentError } = await admin
-    .from('students')
-    .select('id, name, student_no')
-    .eq('role', 'student')
-    .eq('region_id', assignment.region_id);
-  if (studentError) throw new HttpError(500, '读取应交学生名单失败');
+  const { data: snapshot, error: snapshotError } = await admin
+    .from('assignment_submissions')
+    .select('student_id, student_name, student_no')
+    .eq('assignment_id', assignmentId);
+  if (snapshotError) throw new HttpError(500, '读取作业应交名单快照失败');
 
-  const roster = students ?? [];
+  let roster = (snapshot ?? [])
+    .filter((student) => student.student_id !== null)
+    .map((student) => ({
+      id: student.student_id as string,
+      name: student.student_name,
+      student_no: student.student_no,
+    }));
+  if (roster.length === 0) {
+    const { data: students, error: studentError } = await admin
+      .from('students')
+      .select('id, name, student_no')
+      .eq('role', 'student')
+      .eq('region_id', assignment.region_id);
+    if (studentError) throw new HttpError(500, '读取应交学生名单失败');
+    roster = students ?? [];
+  }
   const rosterSet = new Set(roster.map((student) => student.id));
-  const missingIds = [...new Set(body.missing_student_ids as string[])];
+  const missingIds = [...new Set(body.missing_student_ids)];
   if (missingIds.some((id) => !rosterSet.has(id))) {
     throw new HttpError(400, '未交名单包含不属于当前作业区域的学生');
   }

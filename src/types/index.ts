@@ -68,17 +68,25 @@ export interface Assignment {
   regions?: { name: string } | null;
 }
 
-export interface DailyRollCallStudent {
-  id: string;
-  name: string;
-  student_no: string | null;
-  missing_subjects: string[];
+export interface DailyRollCallAssignment extends Assignment {
+  expected_count: number;
+  missing_count: number;
 }
 
 export interface DailyRollCall {
   date: string;
   subjects: string[];
-  students: DailyRollCallStudent[];
+  assignments: DailyRollCallAssignment[];
+}
+
+export interface AssignmentRegion {
+  id: string;
+  name: string;
+}
+
+export interface AssignmentRoster {
+  assignment: Pick<Assignment, 'id' | 'title' | 'subject' | 'due_at'>;
+  students: { id: string; name: string; student_no: string | null; missing: boolean }[];
 }
 
 export interface AssignmentDetail {
@@ -88,6 +96,12 @@ export interface AssignmentDetail {
   missing: number;
   completion_rate: number;
   missing_students: { id: string; name: string; student_no: string | null }[];
+  students: {
+    id: string | null;
+    name: string;
+    student_no: string | null;
+    status: 'submitted' | 'missing' | 'late';
+  }[];
 }
 
 export interface TerminalDevice {

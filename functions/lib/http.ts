@@ -6,7 +6,7 @@
 /** 允许跨域的响应头（同域部署下主要服务于本地 Vite 代理调试） */
 export const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, content-type',
 };
 
