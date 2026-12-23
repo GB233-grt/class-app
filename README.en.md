@@ -14,7 +14,7 @@
 
   <p>
     <a href="https://github.com/GB233-grt/class-app/actions/workflows/ci.yml"><img src="https://github.com/GB233-grt/class-app/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-blue" alt="License" /></a>
     <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" alt="React" />
     <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Cloudflare-Pages-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages" />
@@ -552,7 +552,7 @@ Full rules live in **[CONTRIBUTING.en.md](./CONTRIBUTING.en.md)**; the short ver
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+Released under the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE), which does not grant rights to Anthropic, PBC or its affiliates.
 
 ---
 

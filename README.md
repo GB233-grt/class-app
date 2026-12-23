@@ -14,7 +14,7 @@
 
   <p>
     <a href="https://github.com/GB233-grt/class-app/actions/workflows/ci.yml"><img src="https://github.com/GB233-grt/class-app/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-blue" alt="License" /></a>
     <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" alt="React" />
     <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Cloudflare-Pages-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages" />
@@ -583,7 +583,7 @@ npm run deploy      # 首次需先 npx wrangler login
 
 ## 许可证
 
-本项目基于 [MIT License](./LICENSE) 开源。
+本项目采用 [MIT + NO CLAUDE License（MITNC-1.0）](./LICENSE)。该许可证不向 Anthropic, PBC 及其关联方授予使用权。
 
 ---
 
