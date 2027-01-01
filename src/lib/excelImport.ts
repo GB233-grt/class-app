@@ -11,7 +11,7 @@
  */
 export type ImportRole = 'student' | 'teacher';
 
-import type { WorkBook } from 'xlsx';
+import type { WorkBook } from '@e965/xlsx';
 
 /** 单行导入状态 */
 export type ImportStatus = 'ready' | 'error' | 'importing' | 'success' | 'failed';
@@ -127,7 +127,7 @@ export async function parseStudentWorkbook(
   file: File,
   existingEmails: Set<string>,
 ): Promise<{ rows: ImportRow[]; sheetName: string; total: number }> {
-  const XLSX = await import('xlsx');
+  const XLSX = await import('@e965/xlsx');
 
   let workbook: WorkBook;
   try {
@@ -264,7 +264,7 @@ const BULK_AWARD_ALIASES: Record<string, 'student_no' | 'name' | 'value'> = {
 export async function parseBulkAwardWorkbook(
   file: File,
 ): Promise<{ rows: BulkAwardRow[]; sheetName: string; total: number }> {
-  const XLSX = await import('xlsx');
+  const XLSX = await import('@e965/xlsx');
 
   let workbook: WorkBook;
   try {

@@ -265,7 +265,7 @@ export function BulkAwardPanel() {
 
   // 客户端生成标准模板（学号 + 姓名 + 判断值）
   const downloadTemplate = async () => {
-    const XLSX = await import('xlsx');
+    const XLSX = await import('@e965/xlsx');
     const ws = XLSX.utils.aoa_to_sheet([
       ['学号', '姓名', '判断值（得分）'],
       ['S2024001', '张三', 95],

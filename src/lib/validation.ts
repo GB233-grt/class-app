@@ -37,7 +37,7 @@ export const itemFormSchema = z
       .trim()
       .refine((v) => v === '' || /^https?:\/\//.test(v), '图片地址需以 http:// 或 https:// 开头'),
     /** 商品类型：physical=实物商品，digital=网络商品 */
-    type: z.enum(['physical', 'digital'], { required_error: '请选择商品类型' }),
+    type: z.enum(['physical', 'digital'], { error: '请选择商品类型' }),
     /** 下载链接（网络商品必填） */
     download_url: z.string().trim(),
     /** 下载次数限制（0=不限制；网络商品必填） */
@@ -135,7 +135,7 @@ export type StudentFormValues = z.infer<typeof studentFormSchema>;
 
 /** 积分增减表单 */
 export const awardFormSchema = z.object({
-  type: z.enum(['add', 'deduct'], { required_error: '请选择调整类型' }),
+  type: z.enum(['add', 'deduct'], { error: '请选择调整类型' }),
   amount: z
     .string()
     .min(1, '请输入积分数量')

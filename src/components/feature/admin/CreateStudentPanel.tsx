@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { FileSpreadsheet, UserPlus } from 'lucide-react';
 import { adminApi, studentsApi } from '../../../api';
 import { useToast } from '../../../hooks/useToast';
@@ -12,7 +13,7 @@ import { Card } from '../../common/Card';
 import { Input } from '../../common/Input';
 import { Select } from '../../common/Select';
 import { cn, getErrorMessage } from '../../../lib/utils';
-import { studentFormSchema, type StudentFormValues } from '../../../lib/validation';
+import { studentFormSchema } from '../../../lib/validation';
 import { ImportStudentsPanel } from './ImportStudentsPanel';
 
 type CreateMode = 'single' | 'import';
@@ -38,7 +39,11 @@ export function CreateStudentPanel() {
     setValue,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<StudentFormValues>({
+  } = useForm<
+    z.input<typeof studentFormSchema>,
+    unknown,
+    z.output<typeof studentFormSchema>
+  >({
     resolver: zodResolver(studentFormSchema),
     defaultValues: EMPTY_FORM,
   });

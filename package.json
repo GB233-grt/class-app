@@ -5,7 +5,10 @@
   "type": "module",
   "description": "学生积分奖励平台 —— 学生用积分兑换学校商店中的奖励物品",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.19.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
   },
   "scripts": {
     "dev": "vite",
@@ -19,20 +22,20 @@
     "deploy": "npm run build && wrangler pages deploy dist"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
+    "@e965/xlsx": "^0.20.3",
+    "@hookform/resolvers": "^7.1.2",
     "@supabase/supabase-js": "^2.45.4",
     "lucide-react": "^0.462.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-hook-form": "^7.53.0",
-    "xlsx": "^0.18.5",
-    "zod": "^3.23.8"
+    "react-hook-form": "^7.95.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241022.0",
     "@types/react": "^18.3.10",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.20",
     "gifenc": "^1.0.3",
     "pngjs": "^7.0.0",
@@ -40,8 +43,8 @@
     "puppeteer-core": "^25.16.0",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.2",
-    "vite": "^5.4.8",
-    "vitest": "^2.1.9",
-    "wrangler": "^3.83.0"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
